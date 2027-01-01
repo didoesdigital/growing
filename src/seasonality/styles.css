@@ -74,6 +74,7 @@
     --coolgrey-900: #faf9fb;
     --gold-300: #faead1;
     --gold-400: #ecb255;
+    --green-300: #067551;
     --green-400: #06db97;
     --green-500: #24d59e;
     --green-600: #84dcc0;
@@ -676,9 +677,40 @@ dialog {
   }
 }
 
+[data-id="map"] svg {
+  max-width: 100%;
+}
+
 .month-label {
   fill: var(--coolgrey-900);
   font-size: 3rem;
+}
+.map-label {
+  fill: var(--coolgrey-900);
+  text-shadow: -1px -1px 2px var(--coolgrey-100), 1px 1px 2px var(--coolgrey-100), -1px 1px 2px var(--coolgrey-100), 1px -1px 2px var(--coolgrey-100);
+  opacity: 0;
+
+  @media (min-width: 500px) {
+    opacity: 1;
+  }
+}
+.point-of-interest {
+  mix-blend-mode: multiply;
+
+  @media (prefers-color-scheme: dark) {
+    mix-blend-mode: hard-light;
+  }
+}
+circle:focus {
+  outline: none;
+  stroke-width: 3;
+  stroke: #000;
+}
+circle:focus ~ .map-label {
+  font-weight: 700;
+}
+.base-map-Australia {
+  fill: var(--green-300);
 }
 
 /* TODO: make this smoother */
@@ -851,4 +883,13 @@ textPath.out-of-season {
   75% {
     transform: rotate(-25deg);
   }
+}
+
+.short-rule {
+  border: 0 solid;
+  border-color: var(--coolgrey-400);
+  border-top-width: 1px;
+  margin-block: 3rem;
+  margin-inline: auto;
+  width: 25%;
 }

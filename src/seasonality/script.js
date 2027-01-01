@@ -207,6 +207,9 @@ let tagsSpans;
 let radialVizRotation = 0;
 let showOnlyFavourites = false;
 
+let auGeoJSON = null;
+let poiData = null;
+
 const dialog = document.querySelector("dialog");
 
 function init() {
@@ -217,6 +220,7 @@ function init() {
   makeInteractive();
   getFavouritesFromLocalStorage();
   updateDataWithNewMonthSelection();
+  drawMap();
   updateDataWithRegionSelection();
   preventTabFocusMovingRadialViz();
 }
@@ -449,6 +453,129 @@ function updateDataWithRegionSelection() {
   updateRadialDetailVizWithRegionSelection();
   updateRadialOverviewVizWithRegionSelection();
   updateLocallyGrownDisclaimer();
+  updateMap();
+}
+
+function drawMap() {
+  d3.json("./data/Australia.geo.json")
+    .then((geoData) => {
+      auGeoJSON = geoData;
+
+      d3.tsv("./data/growing-regions.tsv")
+        .then((growingRegionsData) => {
+          poiData = growingRegionsData
+            .filter(d => !["Katherine", "Sunshine Coast"].includes(d.simpleName))
+            .map((d) => ({
+              fullName: d.fullName,
+              simpleName: d.simpleName,
+              latitude: +d.Latitude,
+              longitude: +d.Longitude,
+              state: d.state,
+            }))
+            .sort((a, b) => b.latitude - a.latitude)
+          ;
+
+          const mapWidth = 480;
+          const mapHeight = 480;
+          const mapMargin = {
+            top: 0,
+            right: 20,
+            bottom: 0,
+            left: 20,
+          };
+
+          const projectionAU = d3
+            .geoMercator()
+            .scale([1200])
+            .center([145.4768687, -17.2666843])
+            .translate([200, 150]);
+            // .scale([580])
+            // .center([122.2111576795578, -17.928395068168417])
+            // .translate([90, 120]);
+          const pathGeneratorAU = d3.geoPath(projectionAU);
+
+          const svg = d3
+            .select('[data-id="map"]')
+            .append("svg")
+            .attr("xmlns", "http://www.w3.org/2000/svg")
+            .attr("aria-label", `Map of Queensland showing ${poiData.length} growing regions`)
+            .attr("width", mapWidth)
+            .attr("viewBox", `0 0 ${mapWidth} ${mapHeight}`);
+
+          const map = svg
+            .append("g")
+            .attr("class", "map")
+            .attr("role", "presentation")
+            .attr(
+              "transform",
+              `translate(${mapMargin.left}, ${mapMargin.top})`
+            );
+
+          const basemap = map
+            .selectAll("path.australia")
+            .data(auGeoJSON.features)
+            .join("path")
+            .attr("class", "base-map-Australia")
+            .attr("role", "presentation")
+            .attr("d", pathGeneratorAU)
+            .attr("fill", "var(--coolgrey-100)")
+            .attr("stroke", "var(--green-500)")
+            .attr("stroke-linecap", "round")
+            .attr("stroke-linejoin", "round")
+            .attr("stroke-miterlimit", "1")
+            .attr("stroke-width", 2);
+
+          const pointsOfInterestGroups = map
+            .selectAll("g.points-of-interest-group")
+            .data(poiData)
+            .join("g")
+            .attr("role", "presentation")
+            .attr("class", "points-of-interest-group")
+            .attr("id", (d) => `Group ${d.simpleName}`);
+
+          const pointsOfInterest = pointsOfInterestGroups
+            .append("circle")
+            .attr("class", "point-of-interest")
+            .attr("cx", (d) => projectionAU([d.longitude, d.latitude])[0])
+            .attr("cy", (d) => projectionAU([d.longitude, d.latitude])[1])
+            .attr("r", 4)
+            .attr("id", (d) => `POI ${d.simpleName}`)
+            .attr("aria-label", (d) => `${d.simpleName}`)
+            .attr("data-simpleName", (d) => d.simpleName)
+            .attr("data-state", (d) => d.state)
+            .attr("tabindex", "0")
+            .attr("fill", "var(--green-600)")
+            .attr("stroke", "var(--green-600)");
+
+          const pointsOfInterestLabel = pointsOfInterestGroups
+            .append("text")
+            .attr("role", "presentation")
+            .attr("aria-hidden", "true")
+            .attr("class", "map-label")
+            .attr("x", (d) => projectionAU([d.longitude, d.latitude])[0])
+            .attr("y", (d) => projectionAU([d.longitude, d.latitude])[1])
+            .attr("dx", (d) => d.simpleName === "Wamuran" ? 6
+              : d.simpleName === "Mareeba" ? -2
+              : d.simpleName === "Glass House Mountains" ? -2
+              : d.simpleName === "Mundubbera" ? -2
+              : 2
+            )
+            .attr("dy", (d) => d.simpleName === "Wamuran" ? 8 : -4)
+            .attr("fill", "#ff1493")
+            .attr("text-anchor", (d) => d.simpleName === "Glass House Mountains" ? "end"
+              : d.simpleName === "Mareeba" ? "end"
+              : d.simpleName === "Mundubbera" ? "end"
+              : "start"
+            )
+            .text((d) => d.simpleName);
+        })
+        .catch((err) => {
+          console.error(err);
+        });
+    })
+    .catch((err) => {
+      console.error(err);
+    });
 }
 
 const regionLocallyGrownDisclaimerMap = {
@@ -500,6 +627,16 @@ function updateLocallyGrownDisclaimer() {
     });
 
     d3.select("#locally-grown-disclaimer").style("display", "block");
+  }
+}
+
+const regionsWithGrowingRegions = ["Queensland"];
+
+function updateMap() {
+  if (regionsWithGrowingRegions.includes(selectedRegionName)) {
+    d3.select('[data-id="growing-regions-wrapper"]').attr("hidden", undefined);
+  } else {
+    d3.select('[data-id="growing-regions-wrapper"]').attr("hidden", true);
   }
 }
 
