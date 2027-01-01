@@ -655,6 +655,21 @@ dialog {
   pointer-events: none;
 }
 
+.food-arc-group:focus {
+  /* Instead, show stroke on child path */
+  outline: none;
+}
+.food-arc-group:focus path {
+  stroke: #000 !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-miterlimit: 0;
+  stroke-opacity: 1 !important;
+  stroke-width: 4;
+
+  filter: contrast(200%);
+}
+
 @media (prefers-color-scheme: dark) {
   .food-arc-group textPath {
     fill: var(--coolgrey-100);
