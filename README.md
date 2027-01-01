@@ -4,7 +4,7 @@ This project uses [D3](https://d3js.org/) v7 and vanilla JavaScript.
 
 ## Development
 
-- `npx live-server src`
+Run some kind of server on `src` dir like `python3 -m http.server` e.g. `(cd src && python3 -m http.server)` and <http://localhost:8000/>
 
 ## License
 
