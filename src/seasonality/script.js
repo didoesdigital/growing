@@ -457,7 +457,7 @@ function updateDataWithRegionSelection() {
 }
 
 function drawMap() {
-  d3.json("./data/Australia.geo.json")
+  d3.json("./data/australia.geo.json")
     .then((geoData) => {
       auGeoJSON = geoData;
 
