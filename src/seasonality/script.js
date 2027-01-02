@@ -457,7 +457,7 @@ function updateDataWithRegionSelection() {
 }
 
 function drawMap() {
-  d3.json("./data/australia.geo.json")
+  d3.json("./data/australian-states.geo.json")
     .then((geoData) => {
       auGeoJSON = geoData;
 
@@ -486,9 +486,11 @@ function drawMap() {
 
           const projectionAU = d3
             .geoMercator()
+            // Qld:
             .scale([1200])
             .center([145.4768687, -17.2666843])
             .translate([200, 150]);
+            // Au:
             // .scale([580])
             // .center([122.2111576795578, -17.928395068168417])
             // .translate([90, 120]);
@@ -512,7 +514,7 @@ function drawMap() {
             );
 
           const basemap = map
-            .selectAll("path.australia")
+            .selectAll("path.base-map-australia")
             .data(auGeoJSON.features)
             .join("path")
             .attr("class", "base-map-Australia")
